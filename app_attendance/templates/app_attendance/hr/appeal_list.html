@@ -1,0 +1,80 @@
+<!-- app_attendance/templates/app_attendance/hr/appeal_list.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考勤申诉审核 - HR工作台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">企业考勤系统</a>
+            <div class="navbar-nav ms-auto">
+                <span class="nav-link text-white">当前用户：{{ user.real_name }}（HR管理人员）</span>
+                <a class="nav-link text-white" href="{% url 'logout' %}">登出</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">考勤申诉审核列表</h5>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">返回仪表盘</a>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>申请人</th>
+                                    <th>打卡记录ID</th>
+                                    <th>申诉理由</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appeal in appeals %}
+                                    <tr>
+                                        <td>{{ appeal.user.real_name }}</td>
+                                        <td>{{ appeal.related_record_id }}</td>
+                                        <td>{{ appeal.appeal_reason }}</td>
+                                        <td>
+                                            {% if appeal.status == 'pending' %}
+                                                <span class="badge bg-warning">待审核</span>
+                                            {% elif appeal.status == 'approved' %}
+                                                <span class="badge bg-success">已通过</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">已驳回</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if appeal.status == 'pending' %}
+                                                <a href="{% url 'appeal_review' appeal.id %}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-edit"></i> 审核
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">已处理</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center">暂无待审核申诉</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

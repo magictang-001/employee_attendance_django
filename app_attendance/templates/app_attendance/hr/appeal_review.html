@@ -1,0 +1,95 @@
+<!-- app_attendance/templates/app_attendance/hr/appeal_review.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>审核考勤申诉 - HR工作台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">企业考勤系统</a>
+            <div class="navbar-nav ms-auto">
+                <span class="nav-link text-white">当前用户：{{ user.real_name }}（HR管理人员）</span>
+                <a class="nav-link text-white" href="{% url 'logout' %}">登出</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">审核考勤申诉</h5>
+                        <a href="{% url 'appeal_list' %}" class="btn btn-secondary btn-sm">返回列表</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>申请人：</strong> {{ appeal.user.real_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>申诉时间：</strong> {{ appeal.create_time|date:"Y-m-d H:i:s" }}
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <strong>申诉理由：</strong> {{ appeal.appeal_reason }}
+                            </div>
+                        </div>
+
+                        <!-- 关联的打卡记录信息 -->
+                        {% if punch_record %}
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    <strong>关联打卡记录：</strong><br>
+                                    打卡类型：{{ punch_record.get_punch_type_display }}<br>
+                                    打卡时间：{{ punch_record.punch_time|date:"Y-m-d H:i:s" }}<br>
+                                    当前状态：{{ punch_record.get_status_display }}
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="row mb-3">
+                                <div class="col-md-12 text-danger">
+                                    <strong>关联打卡记录不存在</strong>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label">审核结果</label>
+                                <div class="d-flex gap-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="status" value="approved" checked>
+                                        <label class="form-check-label">通过</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="status" value="rejected">
+                                        <label class="form-check-label">驳回</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">审核意见（可选）</label>
+                                <textarea name="review_comment" class="form-control" rows="3"></textarea>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary">提交审核</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
